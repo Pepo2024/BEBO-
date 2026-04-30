@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEBO Recorder - تسجيل الألعاب</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* استدعاء خط كايرو */
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        
+        /* متغيرات الألوان (ستايل الجيمرز) */
+        :root {
+            --primary: #00f0ff; /* سيان نيون */
+            --secondary: #ff003c; /* أحمر سايبر بانك */
+            --bg: #050505; /* أسود عميق */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            overflow-x: hidden;
+            /* خلفية متدرجة خفيفة */
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 240, 255, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(255, 0, 60, 0.08), transparent 25%);
+        }
+
+        /* شريط التنقل */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary);
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* القسم الرئيسي */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 100px 20px 20px; /* تم إضافة مسافة علوية عشان الناف بار */
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            /* تدرج لوني للنص */
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #aaa;
+            max-width: 600px;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+
+        /* زر التحميل النيون */
+        .btn-download-wrapper {
+            position: relative;
+            z-index: 10; /* ضمان بقاء الزر فوق أي عناصر أخرى لتسهيل النقر */
+        }
+
+        .btn-download {
+            position: relative;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            background: rgba(0, 240, 255, 0.1);
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+            overflow: hidden;
+            box-shadow: 0 0 15px var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-download:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 30px var(--primary), 0 0 50px var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* قسم المميزات */
+        .features {
+            padding: 80px 50px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 5;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.2);
+        }
+
+        .feature-card i {
+            font-size: 50px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            color: #888;
+            line-height: 1.6;
+        }
+
+        /* تأثير إضاءة الماوس */
+        .cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* أنيميشن الأيقونة الطائرة */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .floating-icon {
+            animation: float 4s ease-in-out infinite;
+            font-size: 80px;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px var(--secondary);
+        }
+
+        /* --- جعل الموقع متجاوب (Responsive) مع جميع الشاشات --- */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+                justify-content: center; /* توسيط اللوجو في الموبايل */
+            }
+
+            .logo {
+                font-size: 24px;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem; /* تصغير العنوان للموبايل */
+            }
+
+            .hero p {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .floating-icon {
+                font-size: 60px;
+            }
+
+            .btn-download {
+                font-size: 18px;
+                padding: 12px 30px;
+            }
+
+            .features {
+                padding: 50px 20px;
+                gap: 20px;
+            }
+
+            .feature-card {
+                padding: 30px 20px;
+            }
+            
+            /* إخفاء إضاءة الماوس في الموبايل والتابلت للحفاظ على الأداء */
+            .cursor-glow {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <nav class="gsap-nav">
+        <div class="logo"><i class="fa-solid fa-crosshairs"></i> BEBO Recorder</div>
+    </nav>
+
+    <section class="hero">
+        <i class="fa-solid fa-vr-cardboard floating-icon gsap-hero-icon"></i>
+        <h1 class="gsap-title">وثّق احترافك <br> في كل جيم</h1>
+        <p class="gsap-desc">سجل شاشتك بدقة عالية وبدون دروب فريم. التطبيق الأخف والأقوى مصمم خصيصاً للجيمرز عشان تطلع أفضل لقطاتك وتشاركها فوراً.</p>
+        
+        <div class="btn-download-wrapper gsap-btn">
+            <a href="https://drive.google.com/file/d/1CoMShVcdW3lpHhhmqq1sNmKdVdkYZO5A/view?usp=drivesdk" target="_blank" class="btn-download">
+                <i class="fa-brands fa-google-play"></i> حمل التطبيق الآن
+            </a>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="feature-card gsap-card">
+            <i class="fa-solid fa-microchip"></i>
+            <h3>أداء خيالي</h3>
+            <p>مفيش لاج في اللعب نهائياً، التطبيق بيستهلك أقل نسبة ممكنة من موارد المعالج.</p>
+        </div>
+        <div class="feature-card gsap-card">
+            <i class="fa-solid fa-tachograph-digital"></i>
+            <h3>60FPS ثابت</h3>
+            <p>تسجيل ناعم جداً بأعلى الفريمات عشان كل حركة وتصويبة تكون واضحة ومميزة.</p>
+        </div>
+        <div class="feature-card gsap-card">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <h3>مشاركة سريعة</h3>
+            <p>ارفع فيديوهاتك على طول وشاركها مع أصحابك بضغطة زر واحدة من جوه التطبيق.</p>
+        </div>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        // 1. حركة إضاءة الماوس (تشتغل بس لو مش موبايل)
+        if (window.innerWidth > 768) {
+            const cursorGlow = document.getElementById('cursorGlow');
+            document.addEventListener('mousemove', (e) => {
+                cursorGlow.style.left = e.clientX + 'px';
+                cursorGlow.style.top = e.clientY + 'px';
+            });
+        }
+
+        // 2. تأثيرات GSAP الاحترافية لظهور العناصر عند تحميل الصفحة
+        gsap.from(".gsap-nav", { y: -50, opacity: 0, duration: 1, ease: "power3.out" });
+        gsap.from(".gsap-hero-icon", { scale: 0, opacity: 0, duration: 1, delay: 0.3, ease: "back.out(1.7)" });
+        gsap.from(".gsap-title", { y: 50, opacity: 0, duration: 1, delay: 0.5, ease: "power3.out" });
+        gsap.from(".gsap-desc", { y: 30, opacity: 0, duration: 1, delay: 0.7, ease: "power3.out" });
+        gsap.from(".gsap-btn", { scale: 0.8, opacity: 0, duration: 1, delay: 0.9, ease: "elastic.out(1, 0.5)" });
+        
+        // ظهور الكروت بالتدريج
+        gsap.from(".gsap-card", {
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2, 
+            delay: 1.2,
+            ease: "power2.out"
+        });
+    </script>
+</body>
+</html>
